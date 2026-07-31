@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trams Of Kolkata - Timeline</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0d0d0d;
+      color: #f5f5f7;
+      overflow-x: hidden;
+    }
+
+    /* Hero Scroll Container */
+    .hero-scroll-container {
+      height: 250vh;
+      position: relative;
+    }
+
+    .sticky-viewport {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .bg-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://images.unsplash.com/photo-1558431382-27e303142255?q=80&w=1920&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      z-index: 1;
+      will-change: transform, filter;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 2;
+    }
+
+    .zoom-text {
+      position: relative;
+      z-index: 3;
+      font-size: 5.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      will-change: transform, opacity;
+      transform-origin: center center;
+      color: #ffffff;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Timeline Section */
+    .timeline-section {
+      position: relative;
+      z-index: 10;
+      background-color: #111116;
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .timeline-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .timeline-header h2 {
+      font-size: 2.8rem;
+      color: #38bdf8;
+      margin-bottom: 0.8rem;
+    }
+
+    .timeline-header p {
+      color: #a1a1aa;
+      font-size: 1.2rem;
+    }
+
+    /* Timeline Grid */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 2.5rem;
+    }
+
+    /* Timeline Card Component with Hover Overlay */
+    .timeline-card {
+      position: relative;
+      height: 420px; /* Large visual footprint */
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    .timeline-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Persistent Badge on Card */
+    .card-badge {
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      background: rgba(14, 165, 233, 0.9);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+
+    .card-title-default {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      right: 1.5rem;
+      color: #ffffff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Hover Details Overlay */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.98) 100%);
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      z-index: 3;
+      backdrop-filter: blur(6px);
+    }
+
+    .card-overlay h3 {
+      font-size: 1.8rem;
+      color: #38bdf8;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-overlay .era-tag {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #f59e0b;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .card-overlay p {
+      color: #e2e8f0;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    /* Hover States */
+    .timeline-card:hover img {
+      transform: scale(1.1);
+    }
+
+    .timeline-card:hover .card-overlay {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .timeline-card:hover .card-badge,
+    .timeline-card:hover .card-title-default {
+      opacity: 0;
+    }
+
+    @media (max-width: 768px) {
+      .timeline-grid {
+        grid-template-columns: 1fr;
+      }
+      .timeline-card {
+        height: 350px;
+      }
+      .zoom-text {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- Hero Scroll Section -->
+  <div class="hero-scroll-container" id="scrollContainer">
+    <div class="sticky-viewport">
+      <div class="bg-image" id="bgImage"></div>
+      <div class="bg-overlay"></div>
+      <h1 class="zoom-text" id="zoomText">Trams Of Kolkata</h1>
+    </div>
+  </div>
+
+  <!-- Interactive Timeline Section -->
+  <section class="timeline-section">
+    <div class="timeline-header">
+      <h2>Evolution Through Time</h2>
+      <p>Hover over any era to reveal historical milestones</p>
+    </div>
+
+    <div class="timeline-grid">
+      
+      <!-- Era 1 -->
+      <div class="timeline-card">
+        <span class="card-badge">1873</span>
+        <div class="card-title-default">Horse-Drawn Era</div>
+        <img src="https://puronokolkata.com/wp-content/uploads/2015/05/horsedrawn-tram21.jpg?w=1000&h=854" alt="Horse drawn tram 1873" />
+        <div class="card-overlay">
+          <div class="era-tag">1873 — The Beginning</div>
+          <h3>Horse-Drawn Trams</h3>
+          <p>
+            The journey began on February 24, 1873, when Kolkata's first tram ran between Sealdah and Armenian Ghat Street (3.9 km). These early carriages were pulled by horses on wooden tracks.
+          </p>
+        </div>
+      </div>
+
+      <!-- Era 2 -->
+      <div class="timeline-card">
+        <span class="card-badge">1902</span>
+        <div class="card-title-default">Electrification & Steam</div>
+        <img src="https://images.indianexpress.com/2023/02/trams-delhi.jpg?resize=600,334" alt="Vintage electric tram early 1900s" />
+        <div class="card-overlay">
+          <div class="era-tag">1902 — Electric Revolution</div>
+          <h3>Electric Power Arrives</h3>
+          <p>
+            After experimenting with steam locomotives in the 1880s, the Calcutta Tramways Company electrified the entire fleet in 1902. The first electric tram ran from Esplanade to Kidderpore, transforming urban mobility across Asia.
+          </p>
+        </div>
+      </div>
+
+      <!-- Era 3 -->
+      <div class="timeline-card">
+        <span class="card-badge">1980s</span>
+        <div class="card-title-default">The Golden Wooden Fleet</div>
+        <img src="https://images.hindustantimes.com/rf/image_size_640x362/HT/p2/2015/12/16/Pictures/_0d928d46-a3f2-11e5-8463-9460a1f5716a.jpg" alt="Classic green wooden tram" />
+        <div class="card-overlay">
+          <div class="era-tag">1980s — Heritage Icon</div>
+          <h3>The Wooden Coach Era</h3>
+          <p>
+            During mid to late 20th century, two-coach articulated green trams with wide windows, wooden seats, and overhead pneumatic brakes became synonymous with Kolkata's culture and everyday life.
+          </p>
+        </div>
+      </div>
+
+      <!-- Era 4 -->
+      <div class="timeline-card">
+        <span class="card-badge">Present</span>
+        <div class="card-title-default">Modern Single-Car AC Trams</div>
+        <img src="https://m.thewire.in/sortd-service/imaginary/v22-01/jpg/large/high?url=dGhld2lyZS1pbi1wcm9kLXNvcnRkL21lZGlhMGRkNDVjOTAtNGM5My0xMWYwLWJmYjUtNmJjM2VmNjFkZDE1LnBuZw==" alt="Modern AC Kolkata tram" />
+        <div class="card-overlay">
+          <div class="era-tag">21st Century — Modernization</div>
+          <h3>Air-Conditioned Heritage</h3>
+          <p>
+            To keep heritage relevant, single-bogie air-conditioned trams were introduced along routes like Esplanade-Maidan. Today, these trams stand as living museum pieces and green transport alternatives.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    const scrollContainer = document.getElementById('scrollContainer');
+    const zoomText = document.getElementById('zoomText');
+    const bgImage = document.getElementById('bgImage');
+
+    function updateZoom() {
+      const containerRect = scrollContainer.getBoundingClientRect();
+      const containerHeight = scrollContainer.offsetHeight - window.innerHeight;
+      
+      let progress = -containerRect.top / containerHeight;
+      progress = Math.max(0, Math.min(1, progress));
+
+      const maxScale = 22;
+      const textScale = 1 + progress * (maxScale - 1);
+
+      let textOpacity = 1;
+      if (progress > 0.15) {
+        textOpacity = 1 - (progress - 0.15) / 0.65;
+        textOpacity = Math.max(0, Math.min(1, textOpacity));
+      }
+
+      const bgScale = 1 + progress * 0.15;
+      const bgBlur = progress * 8;
+
+      zoomText.style.transform = `scale(${textScale})`;
+      zoomText.style.opacity = textOpacity;
+
+      bgImage.style.transform = `scale(${bgScale})`;
+      bgImage.style.filter = `blur(${bgBlur}px)`;
+    }
+
+    window.addEventListener('scroll', updateZoom);
+    window.addEventListener('resize', updateZoom);
+    updateZoom();
+  </script>
+</body>
+</html>
